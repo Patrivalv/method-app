@@ -416,6 +416,12 @@ figure[data-view=mensajes] .list>button{border-bottom:0;padding:2.8cqw 0}
 .unreadDot{width:2.35cqw;height:2.35cqw;border-radius:50%;background:#8ea8ff;flex:none;margin-right:.6cqw}
 figure[data-view=mensajes] .row.unread span small{color:#e6e8f2;font-weight:500}
 
+
+/* METHOD_IPHONE_DOCK_SPACING_FIX */
+figure{--safeBottom:env(safe-area-inset-bottom,0px);--foot:max(18px,var(--safeBottom));--dockInset:calc(var(--safeBottom) + 14px);--dockHeight:14.5cqw}
+.installed.hasBottomGap figure{--dockInset:max(18px,calc(var(--safeBottom) + 10px));--dockHeight:54px}
+.bottomDock svg{translate:0 -1px}
+
 </style>
 <body><header><div class="dest" aria-label="Descubrir"><button>Inicio</button><button>Explora A</button><button>Explora B</button><button>Recientes</button></div><nav aria-label="Vistas del prototipo"><button>Perfil</button><button>Logros</button><button>Ficha</button><button>Sala</button><button>Ficha y sala</button></nav></header>
 <section class="headmenu" aria-label="Cabeceras"><strong>Cabecera</strong><button aria-pressed="false">Básica</button><button aria-pressed="true">Centrada</button></section><section class="styles" aria-label="Acabado de los retratos"><strong>Cineastas favoritos</strong><button>Marfil</button><button>Relieve azul</button></section><main><figure aria-label="Vista principal"></figure><figure aria-label="Segunda vista"></figure></main>
