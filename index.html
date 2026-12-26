@@ -410,6 +410,12 @@ figure[data-view] .board{width:100%}
 .filmActions{margin:3cqw 0 6cqw}
 .filmActions .clubPrimary{background:#efe8b5}
 .keyboard .clubPage{padding-bottom:16px}
+
+/* METHOD_MENSAJES_UX_CSS */
+figure[data-view=mensajes] .list>button{border-bottom:0;padding:2.8cqw 0}
+.unreadDot{width:2.35cqw;height:2.35cqw;border-radius:50%;background:#8ea8ff;flex:none;margin-right:.6cqw}
+figure[data-view=mensajes] .row.unread span small{color:#e6e8f2;font-weight:500}
+
 </style>
 <body><header><div class="dest" aria-label="Descubrir"><button>Inicio</button><button>Explora A</button><button>Explora B</button><button>Recientes</button></div><nav aria-label="Vistas del prototipo"><button>Perfil</button><button>Logros</button><button>Ficha</button><button>Sala</button><button>Ficha y sala</button></nav></header>
 <section class="headmenu" aria-label="Cabeceras"><strong>Cabecera</strong><button aria-pressed="false">Básica</button><button aria-pressed="true">Centrada</button></section><section class="styles" aria-label="Acabado de los retratos"><strong>Cineastas favoritos</strong><button>Marfil</button><button>Relieve azul</button></section><main><figure aria-label="Vista principal"></figure><figure aria-label="Segunda vista"></figure></main>
@@ -694,7 +700,7 @@ function extra(p){
  let hero='<button class="hero" data-act="semana"><img src="'+files.still+'" alt=""><span><span class="label">Película de la semana</span><b>Canino</b>Ir a la sala →</span></button>'
  if(p==='inicio')return dHome(hero)
  if(p==='explorar')return dExplore()
- return '<h1>Mensajes</h1><h3>Sala de esta semana</h3><div class="list"><button class="row" data-act="chat"><img src="'+files.canino+'" alt=""><span><b>Canino</b><small>'+esc(room.at(-1)[1].slice(0,37))+'</small></span>›</button></div><h3>Conversaciones</h3><div class="list">'+Object.entries(messages).map(([user,posts])=>'<button class="row" data-act="dm:'+user+'"><img src="'+files[user]+'" alt=""><span><b>'+user+'</b><small>'+esc(posts.at(-1)[1].slice(0,37))+'</small></span>›</button>').join('')+'</div>'
+ return '<h1>Mensajes</h1><h3>Sala de esta semana</h3><div class="list"><button class="row" data-act="chat"><img src="'+files.canino+'" alt=""><span><b>Canino</b><small>'+esc(room.at(-1)[1].slice(0,37))+'</small></span>›</button></div><h3>Conversaciones</h3><div class="list">'+Object.entries(messages).map(([user,posts])=>(()=>{const last=posts.at(-1),u=last[0]!=='Tú',txt=(last[0]==='Tú'?'Tú: ':'')+last[1];return '<button class="row'+(u?' unread':'')+'" data-act="dm:'+user+'"><img src="'+files[user]+'" alt=""><span><b>'+user+'</b><small>'+esc(txt.slice(0,44))+'</small></span>'+(u?'<i class="unreadDot" aria-label="No leído"></i>':'')+'›</button>'})()).join('')+'</div>'
 }
 function draw(el,p){
  const old=$('.scrollprofile',el)
@@ -729,7 +735,7 @@ function chat(el,user){
  const thread=$('.thread',el),field=$('form input',el)
  function show(){thread.innerHTML=posts.map(([n,message])=>'<b>'+n+'</b><p>'+esc(message)+'</p>').join('');thread.scrollTop=thread.scrollHeight}
  show();field.focus({preventScroll:true})
- $('form',el).onsubmit=e=>{e.preventDefault();if(!field.value.trim())return;posts.push(['Tú',field.value.trim()]);field.value='';show();field.focus();phones.forEach(other=>{if(other!==el&&!other.hidden&&!$('.layer',other)&&['mensajes','semana'].includes(other.dataset.view))render(other,other.dataset.view)})}
+ $('form',el).onsubmit=e=>{e.preventDefault();const txt=field.value.trim();if(!txt)return;posts.push(['Tú',txt]);field.value='';if(user){const pnl=$('.base .panel',el);if(pnl&&el.dataset.view==='mensajes')pnl.innerHTML=extra('mensajes');close(el);}else{show();field.focus();}phones.forEach(other=>{if(other!==el&&!other.hidden&&!$('.layer',other)&&['mensajes','semana'].includes(other.dataset.view))render(other,other.dataset.view)})}
 }
 
 function stockView(el,id,key){
