@@ -422,6 +422,37 @@ figure{--safeBottom:env(safe-area-inset-bottom,0px);--foot:max(18px,var(--safeBo
 .installed.hasBottomGap figure{--dockInset:max(18px,calc(var(--safeBottom) + 10px));--dockHeight:54px}
 .bottomDock svg{translate:0 -1px}
 
+/* METHOD_HALFSTAR_RATING_CSS */
+.rateHeader{display:flex;align-items:center;justify-content:space-between;gap:2.5cqw;margin-bottom:2.2cqw}
+.rateHeader small{margin:0;color:#9d9fab;font-size:3.1cqw}
+.rateBadge{font-size:3.5cqw;font-weight:700;letter-spacing:-.02em;padding:1cqw 2.4cqw;border-radius:999px;background:#262730;color:#8c8e9c;transition:color .18s ease,background-color .18s ease}
+.rateBadge.rate-low{color:#ff6b72;background:rgba(255,107,114,.14)}
+.rateBadge.rate-mid{color:#f6cf49;background:rgba(246,207,73,.14)}
+.rateBadge.rate-high{color:#52e08d;background:rgba(82,224,141,.14)}
+.ratings.halfRatings{display:flex;justify-content:space-between;align-items:center;padding:1.8cqw .8cqw 2.8cqw;gap:1.5cqw;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;outline:none;--rateColor:#60616b}
+.ratings.halfRatings.rate-low{--rateColor:#ff6b72}
+.ratings.halfRatings.rate-mid{--rateColor:#f6cf49}
+.ratings.halfRatings.rate-high{--rateColor:#52e08d}
+.ratings.halfRatings .rateStar{position:relative;display:block;width:11.6cqw;height:11.6cqw;flex:none;color:#4a4b56;transition:transform .14s ease}
+.ratings.halfRatings .rateStar svg{width:100%;height:100%;display:block;pointer-events:none}
+.ratings.halfRatings .rateStar svg:last-child{position:absolute;inset:0;color:var(--rateColor);clip-path:inset(0 var(--rest,100%) 0 0);transition:color .18s ease}
+.ratings.halfRatings .rateStar.pop{animation:rateStarPop .22s cubic-bezier(.22,1,.36,1)}
+@keyframes rateStarPop{0%{transform:scale(.88)}55%{transform:scale(1.13)}100%{transform:scale(1)}}
+.stars.rate-low,.stars.rate-low .fraction svg:last-child{color:#ff6b72}
+.stars.rate-mid,.stars.rate-mid .fraction svg:last-child{color:#f6cf49}
+.stars.rate-high,.stars.rate-high .fraction svg:last-child{color:#52e08d}
+.clubRegister .clubRateTag{display:inline-flex;align-items:center;gap:1.4cqw;margin-left:1.5cqw;padding:.7cqw 2cqw;border-radius:999px;background:rgba(255,255,255,.06);font-size:3.1cqw;font-weight:700}
+.clubRegister .clubRateTag .stars{height:3.2cqw;gap:.35cqw}
+.clubRegister .clubRateTag .stars svg,.clubRegister .clubRateTag .stars .fraction{width:2.8cqw;height:2.8cqw}
+.clubRegister .clubRateTag.rate-low b{color:#ff6b72}
+.clubRegister .clubRateTag.rate-mid b{color:#f6cf49}
+.clubRegister .clubRateTag.rate-high b{color:#52e08d}
+.filmMyRating{display:inline-flex;align-items:center;gap:2.2cqw;margin-top:3.5cqw;padding:1.8cqw 3.2cqw;border-radius:2.6cqw;background:#262730;font-size:3.2cqw}
+.filmMyRating>span:first-child{color:#a4a6b3;font-weight:500}
+.filmMyRating b{font-weight:700}
+.filmMyRating.rate-low b{color:#ff6b72}
+.filmMyRating.rate-mid b{color:#f6cf49}
+.filmMyRating.rate-high b{color:#52e08d}
 </style>
 <body><header><div class="dest" aria-label="Descubrir"><button>Inicio</button><button>Explora A</button><button>Explora B</button><button>Recientes</button></div><nav aria-label="Vistas del prototipo"><button>Perfil</button><button>Logros</button><button>Ficha</button><button>Sala</button><button>Ficha y sala</button></nav></header>
 <section class="headmenu" aria-label="Cabeceras"><strong>Cabecera</strong><button aria-pressed="false">Básica</button><button aria-pressed="true">Centrada</button></section><section class="styles" aria-label="Acabado de los retratos"><strong>Cineastas favoritos</strong><button>Marfil</button><button>Relieve azul</button></section><main><figure aria-label="Vista principal"></figure><figure aria-label="Segunda vista"></figure></main>
@@ -464,17 +495,98 @@ const movieSet=()=>watched?['canino',...ids]:ids
 const reviewSet=()=>review?['canino',...ids.slice(4,42),...ids.slice(0,4)]:[...ids.slice(4,42),...ids.slice(0,4)]
 const scoreOf=id=>id==='canino'?rating:scores[ids.indexOf(id)]
 const noteOf=id=>id==='canino'?review:notes[ids.indexOf(id)]
-function scale5(value){
+function ratingTone(v){
+ const n=Number(v)||0
+ if(n<=0)return ''
+ if(n<=2)return 'rate-low'
+ if(n<4.5)return 'rate-mid'
+ return 'rate-high'
+}
+function ratingPickerHtml(initial){
+ const v=Math.round((Number(initial)||0)*2)/2
+ const tone=ratingTone(v)
+ return '<div class="rateHeader"><small>Tu valoración es opcional</small><span class="rateBadge'+(tone?' '+tone:'')+'">'+(v?neat(v)+' / 5':'Sin puntuar')+'</span></div>'+
+ '<div class="ratings halfRatings'+(tone?' '+tone:'')+'" role="slider" tabindex="0" aria-label="Tu puntuación" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+v+'">'+
+ [0,1,2,3,4].map(i=>'<span class="rateStar" data-idx="'+i+'">'+starIcon+starIcon+'</span>').join('')+'</div>'
+}
+function bindRatingPicker(root,initial,onChange){
+ let val=Math.round((Number(initial)||0)*2)/2
+ const wrap=$('.ratings.halfRatings',root),badge=$('.rateBadge',root)
+ if(!wrap)return()=>val
+ const stars=[...wrap.querySelectorAll('.rateStar')]
+ const sync=(pulseIdx=-1)=>{
+  const tone=ratingTone(val)
+  wrap.classList.remove('rate-low','rate-mid','rate-high')
+  if(tone)wrap.classList.add(tone)
+  wrap.setAttribute('aria-valuenow',String(val))
+  wrap.setAttribute('aria-valuetext',val?neat(val)+' de 5':'Sin puntuar')
+  if(badge){
+   badge.classList.remove('rate-low','rate-mid','rate-high')
+   if(tone)badge.classList.add(tone)
+   badge.textContent=val?neat(val)+' / 5':'Sin puntuar'
+  }
+  stars.forEach((s,i)=>{
+   const part=Math.max(0,Math.min(100,Math.round((val-i)*100)))
+   s.style.setProperty('--rest',(100-part)+'%')
+   s.classList.toggle('filled',part>0)
+   if(i===pulseIdx){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+  })
+  if(onChange)onChange(val)
+ }
+ const valAt=x=>{
+  const rects=stars.map(s=>s.getBoundingClientRect())
+  if(!rects.length)return 0
+  if(x<rects[0].left-8)return 0
+  for(let i=0;i<rects.length;i++){
+   const r=rects[i],mid=(r.left+r.right)/2
+   if(x<=mid)return i+0.5
+   if(x<=r.right||(i<rects.length-1&&x<rects[i+1].left))return i+1
+  }
+  return 5
+ }
+ let dragging=false,moved=false,startX=0,startVal=val,downVal=val
+ wrap.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})
+ wrap.onpointerdown=e=>{
+  if(e.button&&e.button!==0)return
+  e.preventDefault()
+  dragging=true;moved=false;startX=e.clientX;startVal=val
+  if(wrap.setPointerCapture)try{wrap.setPointerCapture(e.pointerId)}catch{}
+  downVal=valAt(e.clientX)
+  if(downVal!==startVal){val=downVal;sync(Math.ceil(val)-1)}
+ }
+ wrap.onpointermove=e=>{
+  if(!dragging)return
+  if(Math.abs(e.clientX-startX)>5)moved=true
+  const next=valAt(e.clientX)
+  if(next!==val){val=next;sync(val?Math.ceil(val)-1:-1)}
+ }
+ const end=()=>{
+  if(!dragging)return
+  dragging=false
+  if(!moved&&downVal===startVal&&startVal>0){val=0;sync(-1)}
+ }
+ wrap.onpointerup=end
+ wrap.onpointercancel=()=>{dragging=false}
+ wrap.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();val=Math.min(5,Math.round((val+0.5)*2)/2);sync(Math.ceil(val)-1)}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();val=Math.max(0,Math.round((val-0.5)*2)/2);sync(val?Math.ceil(val)-1:-1)}
+  else if(e.key==='0'||e.key==='Backspace'||e.key==='Delete'){e.preventDefault();val=0;sync(-1)}
+ }
+ sync(-1)
+ return()=>val
+}
+function scale5(value,colored){
  const v=Number(value)||0
+ const tone=colored?ratingTone(v):''
  const items=Array.from({length:5},(_,i)=>{
- const part=Math.round((v-i)*100)
+ const part=Math.max(0,Math.min(100,Math.round((v-i)*100)))
  if(part>=100)return starIcon
  if(part<=0)return starIcon.replace('<svg ','<svg class="unfilled" ')
  return '<span class="fraction" style="--rest:'+(100-part)+'%">'+starIcon+starIcon+'</span>'
  })
- return '<span class="stars" role="img" aria-label="'+(v?neat(v)+' de 5':'Sin puntuar')+'">'+items.join('')+'</span>'
+ return '<span class="stars'+(tone?' '+tone:'')+'" role="img" aria-label="'+(v?neat(v)+' de 5':'Sin puntuar')+'">'+items.join('')+'</span>'
 }
-const starline=id=>scale5(scoreOf(id))
+const starline=id=>scale5(scoreOf(id),id==='canino')
 const picture=id=>'<img alt="" src="'+files[id]+'" draggable="false">'
 function mosaic(i){return '<span class="mosaic">'+lists[i].slice(1,5).map(picture).join('')+'</span>'}
 const block=(title,extra='',action='')=>'<span class="blocktitle"><span>'+title+extra+'</span>'+action+'</span>'
@@ -553,11 +665,9 @@ function detailAct(el,id,key){
  if(id==='review'||id==='rate'){
    let selected=rating
    const writing=id==='review'
-   const stars='<div class="ratings" aria-label="Tu puntuación">'+[1,2,3,4,5].map(n=>'<button aria-label="'+n+' de 5">'+starIcon+'</button>').join('')+'</div>'
-   sheet(el,writing?'Reseñar Canino':'Registrar Canino','<small>Tu valoración es opcional</small>'+stars+(writing?'<textarea aria-label="Tu reseña" maxlength="1200" placeholder="¿Qué te dejó la película?">'+esc(review)+'</textarea><p>Al guardar se marcará como vista.</p>':'<p>Puedes marcarla como vista sin puntuarla.</p>')+
+   sheet(el,writing?'Reseñar Canino':'Registrar Canino',ratingPickerHtml(selected)+(writing?'<textarea aria-label="Tu reseña" maxlength="1200" placeholder="¿Qué te dejó la película?">'+esc(review)+'</textarea><p>Al guardar se marcará como vista.</p>':'<p>Desliza o toca media estrella. Puedes marcarla como vista sin puntuarla.</p>')+
    action(writing?'Guardar reseña':watched?'Guardar cambios':'Marcar como vista','finish')+(writing&&review?action('Eliminar reseña','deletereview',true):!writing&&watched?action('Eliminar registro','remove',true):''))
-   const draw=()=>el.querySelectorAll('.ratings button').forEach((b,i)=>{b.classList.toggle('chosen',i<selected);b.setAttribute('aria-pressed',String(i+1===selected));b.onclick=()=>{selected=selected===i+1?0:i+1;draw()}})
-   draw()
+   bindRatingPicker(el,selected,v=>{selected=v})
    const finish=$('[data-act=finish]',el)
    if(writing){finish.classList.add('cream');const field=$('textarea',el);field.oninput=()=>field.setCustomValidity('')}
    finish.onclick=()=>{if(writing){const field=$('textarea',el);if(!field.value.trim()){field.setCustomValidity('Escribe tu reseña antes de guardarla.');field.reportValidity();return}review=field.value.trim()}setPlaying(false);watched=true;rating=selected;refresh();toast(el,writing?'Reseña guardada':'Canino guardada en tu diario')}
@@ -570,7 +680,7 @@ function detailAct(el,id,key){
 function weekly(){
  return hit('Abrir la ficha de Canino',15,214,309,94,'ficha')+hit('Ver el cartel de Canino',18,157,99,57,'ficha')+hit(saved.has('canino')?'Quitar de mi lista':'Guardar en mi lista',330,6,50,50,'bookmark')+(saved.has('canino')?'<span class="target saved" style="left:86.6667%;top:1.659%;width:8.718%;height:4.03%;pointer-events:none"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3Q5 2 6 2H18Q19 2 19 3V22L12 17L5 22Z"/></svg></span>':'')+
  hit('Ver en grupo',18,401,201,46,'group',session?'En grupo':'',session?'status':'')+
- hit(watched?'Editar registro':'Registrar Canino',229,401,143,46,'rate',watched?'✓ Vista'+(rating?scale5(rating):''):'',watched?'status':'')+
+ hit(watched?'Editar registro':'Registrar Canino',229,401,143,46,'rate',watched?'✓ Vista'+(rating?scale5(rating,true):''):'',watched?'status':'')+
  latest()+hit('Abrir la conversación de Canino',14,480,362,202,'chat')+hit('Escribe un mensaje',18,697,354,47,'chat')
 }
 
@@ -865,11 +975,12 @@ const markIcon=clubIcon('M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z')
 const clubArrow=clubIcon('M9 5l7 7-7 7')
 const seeds=room.slice()
 let club={people:[],messages:[]},clubTimer,clubOnline=false,clubId=Math.random().toString(36).slice(2)+Date.now().toString(36)
-let inProgress=false,filmNotes={}
+let inProgress=false,filmNotes={},filmRatings={}
 try{
  clubId=localStorage.clubId||clubId;localStorage.clubId=clubId
  inProgress=localStorage.caninoPlaying==='yes'
  filmNotes=JSON.parse(localStorage.filmNotes||'{}')
+ filmRatings=JSON.parse(localStorage.filmRatings||'{}')
 }catch{}
 function setPlaying(value){
  inProgress=value
@@ -878,7 +989,7 @@ function setPlaying(value){
 function weekPage(){
  const state=inProgress?'La estoy viendo':watched?'Vista':'Registrar'
  return '<div class="panel clubPage"><div class="weekHero"><img alt="Cartel de Canino" src="'+weeklyArt+'"><button class="weekTitle" data-act="ficha" aria-label="Abrir ficha de Canino"><strong>Canino</strong>'+clubArrow+'<span>Yorgos Lanthimos</span></button></div>'+
- '<div class="weekBody"><button class="clubPrimary" data-act="connectClub">'+connectIcon+'Conecta</button><button class="clubRegister" data-act="registerClub">'+(watched&&!inProgress?clubIcon('M4 13l5 5L20 6'):markIcon)+state+'</button>'+
+ '<div class="weekBody"><button class="clubPrimary" data-act="connectClub">'+connectIcon+'Conecta</button><button class="clubRegister" data-act="registerClub">'+(watched&&!inProgress?clubIcon('M4 13l5 5L20 6'):markIcon)+'<span>'+state+'</span>'+(watched&&!inProgress&&rating?'<span class="clubRateTag '+ratingTone(rating)+'">'+scale5(rating,true)+'<b>'+neat(rating)+'</b></span>':'')+'</button>'+
  '<section class="weekChat"><div class="liveHeading"><h2>Chat en directo</h2><small></small></div><p>La sala se renueva cada lunes</p><div class="clubFeed" role="log" aria-live="polite"></div>'+
  '<form class="clubForm"><input required maxlength="240" autocomplete="off" placeholder="Escribe un mensaje" aria-label="Mensaje para la sala"><button aria-label="Enviar mensaje">'+clubIcon('M12 20V4m-7 7 7-7 7 7')+'</button></form></section></div></div>'
 }
@@ -982,8 +1093,8 @@ const filmInfo={
  bat:['Christopher Nolan','2008','Acción'],matrix:['Lana y Lilly Wachowski','1999','Ciencia ficción'],p550:['David Fincher','1999','Drama'],p238:['Francis Ford Coppola','1972','Drama'],p207:['Peter Weir','1989','Drama'],p372058:['Makoto Shinkai','2016','Animación'],p105:['Robert Zemeckis','1985','Aventuras'],p278:['Frank Darabont','1994','Drama'],coherence:['James Ward Byrkit','2013','Ciencia ficción']
 }
 function filmPage(k){
- const [director,year,genre,plot,actors]=filmInfo[k]||[],note=filmNotes[k]
- return '<div class="panel filmPage"><div class="filmHero"><img alt="" src="'+(files['scene-'+k]||files[k])+'"><button class="filmBack" aria-label="Volver" data-act="back">'+clubArrow+'</button><button class="filmPoster" data-act="zoomFilm">'+picture(k)+'</button></div><div class="weekBody"><h1>'+esc(names.get(k))+'</h1>'+(director?'<b>'+director+'</b><p>'+year+'　'+genre+'</p>':'')+'<div class="filmActions"><button class="clubPrimary" data-act="noteFilm">'+(note?'Editar reseña':'Reseñar')+'</button><button class="clubRegister" data-act="bookmark:'+k+'">'+markIcon+(saved.has(k)?'En mi lista':'Watchlist')+'</button></div>'+(plot?'<p>'+plot+'</p>':'')+(actors?'<h3>Reparto</h3><p>'+actors+'</p>':'')+(note?'<h3>Mi reseña</h3><p>'+esc(note)+'</p>':'')+'</div></div>'
+ const [director,year,genre,plot,actors]=filmInfo[k]||[],note=filmNotes[k],fr=Number(filmRatings[k])||0
+ return '<div class="panel filmPage"><div class="filmHero"><img alt="" src="'+(files['scene-'+k]||files[k])+'"><button class="filmBack" aria-label="Volver" data-act="back">'+clubArrow+'</button><button class="filmPoster" data-act="zoomFilm">'+picture(k)+'</button></div><div class="weekBody"><h1>'+esc(names.get(k))+'</h1>'+(director?'<b>'+director+'</b><p>'+year+'　'+genre+'</p>':'')+(fr?'<div class="filmMyRating '+ratingTone(fr)+'"><span>Tu nota</span>'+scale5(fr,true)+'<b>'+neat(fr)+' / 5</b></div>':'')+'<div class="filmActions"><button class="clubPrimary" data-act="noteFilm">'+(note||fr?'Editar registro':'Registrar')+'</button><button class="clubRegister" data-act="bookmark:'+k+'">'+markIcon+(saved.has(k)?'En mi lista':'Watchlist')+'</button></div>'+(plot?'<p>'+plot+'</p>':'')+(actors?'<h3>Reparto</h3><p>'+actors+'</p>':'')+(note?'<h3>Mi reseña</h3><p>'+esc(note)+'</p>':'')+'</div></div>'
 }
 function filmAction(el,id,key){
  if(id==='film'||id==='ficha'){
@@ -991,11 +1102,16 @@ function filmAction(el,id,key){
   el.filmKey=key||'canino';delete memory.ficha;render(el,'ficha')
  }else if(id==='zoomFilm')sheet(el,esc(names.get(el.filmKey)),'<img alt="" class="showposter" src="'+files[el.filmKey]+'">')
  else if(id==='noteFilm'){
-  sheet(el,'Reseñar '+esc(names.get(el.filmKey)),'<textarea aria-label="Reseña" maxlength="1200" placeholder="¿Qué te ha parecido?">'+esc(filmNotes[el.filmKey]||'')+'</textarea>'+action('Guardar reseña','saveNoteFilm'))
+  const cur=Number(filmRatings[el.filmKey])||0
+  el._filmRatingDraft=cur
+  sheet(el,'Registrar '+esc(names.get(el.filmKey)),ratingPickerHtml(cur)+'<textarea aria-label="Reseña" maxlength="1200" placeholder="¿Qué te ha parecido?">'+esc(filmNotes[el.filmKey]||'')+'</textarea>'+action('Guardar','saveNoteFilm'))
+  bindRatingPicker(el,cur,v=>{el._filmRatingDraft=v})
  }else if(id==='saveNoteFilm'){
   filmNotes[el.filmKey]=$('textarea',el).value.trim()
-  try{localStorage.filmNotes=JSON.stringify(filmNotes)}catch{}
-  instantClose(el);render(el,'ficha')
+  const r=Number(el._filmRatingDraft)||0
+  if(r>0)filmRatings[el.filmKey]=r;else delete filmRatings[el.filmKey]
+  try{localStorage.filmNotes=JSON.stringify(filmNotes);localStorage.filmRatings=JSON.stringify(filmRatings)}catch{}
+  instantClose(el);render(el,'ficha');toast(el,'Registro guardado')
  }else return false
  return true
 }
